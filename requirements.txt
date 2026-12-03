@@ -1,5 +1,7 @@
-numpy>=1.24
-pandas>=2.0
-scipy>=1.10
-matplotlib>=3.7
-# requests>=2.28  # 仅在使用 --fetch-live 在线更新数据时需要，默认离线复现无需安装
+# 精确锁定实测兼容版本（兼容 Python 3.8–3.11；若在 Python 3.11+ 安装可使用同系列最新小版本）
+pandas==1.4.4
+numpy==1.21.6
+scipy==1.7.3
+matplotlib==3.5.3
+PyYAML==6.0
+pytest==7.4.4

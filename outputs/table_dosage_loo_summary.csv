@@ -1,0 +1,3 @@
+﻿h,n_nonzero_months,beta_full,loo_min,loo_max,direction_unchanged,most_influential_month,most_influential_policy,beta_without_influential,max_abs_delta
+12,7,-10.368,-11.42,-5.274,True,2015-03,330新政(-20pp),-5.274,5.094
+21,7,-7.78,-8.972,-6.982,True,2015-03,330新政(-20pp),-8.972,1.192
