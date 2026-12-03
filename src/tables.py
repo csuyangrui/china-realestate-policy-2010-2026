@@ -1,4 +1,4 @@
-"""图表绘制模块：输出 5 张 220-DPI 无重叠高清实证图表。"""
+"""图表绘制模块：输出 7 张简体中文无重叠高清实证图表。"""
 import os
 from pathlib import Path
 import numpy as np
@@ -9,19 +9,40 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib import font_manager as _fm
 
-for _fp in [
-    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
-    "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simhei.ttf", "/System/Library/Fonts/PingFang.ttc",
-]:
-    if os.path.exists(_fp):
-        try:
-            _fm.fontManager.addfont(_fp)
-        except Exception:
-            pass
+def _ensure_sc_fonts():
+    """确保优先加载简体中文(SC)字体，避免 Linux 下 .ttc 默认回退至日文(JP)/繁体(TC)字形。"""
+    sc_dir = Path("/tmp/zh_sc_fonts")
+    sc_reg = sc_dir / "NotoSansCJKsc-Regular.otf"
+    sc_bld = sc_dir / "NotoSansCJKsc-Bold.otf"
+    if not sc_reg.exists():
+        for ttc_p, out_p in [
+            ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", sc_reg),
+            ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", sc_bld),
+        ]:
+            if os.path.exists(ttc_p):
+                try:
+                    from fontTools.ttLib import TTCollection
+                    sc_dir.mkdir(parents=True, exist_ok=True)
+                    ttc = TTCollection(ttc_p)
+                    for ft in ttc.fonts:
+                        nms = [n.toUnicode() for n in ft["name"].names if n.nameID in (1, 4, 6)]
+                        if any("SC" in nm for nm in nms):
+                            ft.save(str(out_p))
+                            break
+                except Exception:
+                    pass
+    for _fp in [
+        str(sc_reg), str(sc_bld),
+        "C:/Windows/Fonts/msyh.ttc", "C:/Windows/Fonts/simhei.ttf", "/System/Library/Fonts/PingFang.ttc",
+    ]:
+        if os.path.exists(_fp):
+            try:
+                _fm.fontManager.addfont(_fp)
+            except Exception:
+                pass
 
-plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "Noto Sans CJK JP", "Microsoft YaHei", "PingFang SC", "SimHei", "DejaVu Sans"]
+_ensure_sc_fonts()
+plt.rcParams["font.sans-serif"] = ["Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 plt.rcParams["axes.spines.top"] = False
 plt.rcParams["axes.spines.right"] = False
@@ -35,7 +56,7 @@ def make_all_figures(panel, stage1_tbl, stage1_r2, lp_sales, lp_ind, lp_ppi,
     sub = panel[panel["date"] >= "2010-01-01"].copy()
 
     # 图 1: 主口径(38条)四轮周期与三项核心结果变量
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(6.9, 3.7), sharex=True, gridspec_kw={"height_ratios": [1.0, 1.45]}, constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7.5, 3.65), sharex=True, gridspec_kw={"height_ratios": [1.05, 1.45]}, constrained_layout=True)
     for s_dt, e_dt, col, alp, r_lbl in [
         ("2010-01-01", "2013-12-01", C_RED, 0.05, "周期一: 严控收紧"),
         ("2014-01-01", "2016-06-01", C_TEAL, 0.06, "周期二: 去库存放松"),
@@ -45,15 +66,15 @@ def make_all_figures(panel, stage1_tbl, stage1_r2, lp_sales, lp_ind, lp_ppi,
         t0, t1 = pd.Timestamp(s_dt), pd.Timestamp(e_dt)
         ax1.axvspan(t0, t1, color=col, alpha=alp)
         ax2.axvspan(t0, t1, color=col, alpha=alp * 0.65)
-        ax1.text(t0 + (t1 - t0) / 2, 4.15, r_lbl, ha="center", va="top", fontsize=6.9, fontweight="bold", color=col)
+        ax1.text(t0 + (t1 - t0) / 2, 4.15, r_lbl, ha="center", va="top", fontsize=8.0, fontweight="bold", color=col)
     ax1.bar(sub["date"], sub["re_tight_main"], width=44, color=C_RED, alpha=0.90, label="收紧 (+1/+2)")
     ax1.bar(sub["date"], -sub["re_ease_main"], width=44, color=C_TEAL, alpha=0.90, label="放松 (-1/-2)")
     ax1.axhline(0, color="#334155", lw=0.8)
-    ax1.set_ylabel("净强度得分")
+    ax1.set_ylabel("净强度得分", fontsize=8.6)
     ax1.set_ylim(-4.3, 4.45)
     ax1.set_yticks([-2, 0, 2])
-    ax1.set_title("2010–2026 年中央住房调控主口径（38条）与三项核心结果指标联动", fontsize=9.2, fontweight="bold", pad=4)
-    ax1.legend(loc="lower left", ncol=2, frameon=False, fontsize=7.1)
+    ax1.set_title("2010–2026 年中央住房调控主口径（38条）与三项核心结果指标联动", fontsize=10.2, fontweight="bold", pad=5)
+    ax1.legend(loc="lower left", ncol=2, frameon=False, fontsize=8.0)
     for dt_s, yv, txt, xy_t in [
         ("2010-04-01", 2.0, "国十条", ("2011-08-01", 2.85)),
         ("2015-12-01", -2.0, "去库存", ("2017-03-01", -3.45)),
@@ -62,30 +83,30 @@ def make_all_figures(panel, stage1_tbl, stage1_r2, lp_sales, lp_ind, lp_ppi,
         ("2026-09-01", -2.0, "全国房贷贴息", ("2025-05-01", -3.45)),
     ]:
         ax1.annotate(txt, xy=(pd.Timestamp(dt_s), yv), xytext=(pd.Timestamp(xy_t[0]), xy_t[1]),
-                     ha="center", va="center", fontsize=6.6, fontweight="bold", color="#1e293b",
+                     ha="center", va="center", fontsize=7.6, fontweight="bold", color="#1e293b",
                      arrowprops=dict(arrowstyle="-", color="#64748b", lw=0.6))
     ax2.plot(sub["date"], sub["ppi_yoy"], color=C_PRI, lw=1.65, label="PPI 同比 (%, 左轴)")
     ax2.plot(sub["date"], sub["ind_va_obs"], color=C_MUT, lw=0.95, alpha=0.8, label="工业增加值同比 (%, 左轴)")
     ax2.axhline(0, color="#94a3b8", lw=0.7, ls=":")
-    ax2.set_ylabel("PPI / 工业增加值 (%)")
+    ax2.set_ylabel("PPI / 工业增加值 (%)", fontsize=8.5)
     ax2.set_ylim(-14, 24)
     ax2_r = ax2.twinx()
     ax2_r.spines["top"].set_visible(False)
     ax2_r.plot(sub["date"], sub["sales_obs"], color=C_AMB, lw=1.15, ls="--", alpha=0.88, label="全国商品房销售额当月同比 (%, 右轴)")
-    ax2_r.set_ylabel("商品房销售额同比 (%)", color="#b45309")
+    ax2_r.set_ylabel("商品房销售额同比 (%)", color="#b45309", fontsize=8.5)
     ax2_r.tick_params(axis="y", colors="#b45309")
     ax2_r.set_ylim(-60, 115)
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="upper right", ncol=2, frameon=False, fontsize=6.6)
+    ax2.legend(h1 + h2, l1 + l2, loc="upper right", ncol=2, frameon=False, fontsize=7.6)
     ax2.xaxis.set_major_locator(mdates.YearLocator(2))
     ax2.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     ax2.grid(axis="y", ls=":", alpha=0.28)
-    fig.savefig(outdir / "fig1_policy_timeline_macro.png", dpi=220, bbox_inches="tight")
+    fig.savefig(outdir / "fig1_policy_timeline_macro.png", dpi=240, bbox_inches="tight")
     plt.close(fig)
 
     # 图 2: 第一阶段内生性 + 同一样本 PPI 四规格阶梯
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.9, 2.75), gridspec_kw={"width_ratios": [1.05, 1.25]}, constrained_layout=True)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(7.5, 3.05), gridspec_kw={"width_ratios": [1.05, 1.25]}, constrained_layout=True)
     s1 = stage1_tbl.set_index("variable")
     lbls, tvals = [], []
     for k, l in [("snap1_ppi_l0", "上月末可见 PPI"), ("snap1_m1_m2_l0", "上月末可见 M1-M2"), ("snap1_sales_l0", "上月末可见商品房销售"),
@@ -96,11 +117,11 @@ def make_all_figures(panel, stage1_tbl, stage1_r2, lp_sales, lp_ind, lp_ppi,
     ax1.barh(yp, tvals, height=0.58, color=[C_RED if abs(v) >= 1.65 else C_MUT for v in tvals], alpha=0.88)
     ax1.axvline(0, color="#334155", lw=0.8); ax1.axvline(1.65, color=C_RED, lw=0.7, ls=":"); ax1.axvline(-1.65, color=C_RED, lw=0.7, ls=":")
     for y_i, tv in zip(yp, tvals):
-        ax1.text(tv + (0.12 if tv >= 0 else -0.12), y_i, f"t={tv:+.2f}", va="center", ha="left" if tv >= 0 else "right", fontsize=6.5, color=C_RED if abs(tv) >= 1.65 else "#475569")
-    ax1.set_yticks(yp); ax1.set_yticklabels(lbls, fontsize=8.0)
+        ax1.text(tv + (0.12 if tv >= 0 else -0.12), y_i, f"t={tv:+.2f}", va="center", ha="left" if tv >= 0 else "right", fontsize=7.6, color=C_RED if abs(tv) >= 1.65 else "#475569")
+    ax1.set_yticks(yp); ax1.set_yticklabels(lbls, fontsize=8.6)
     ax1.set_xlim(min(-2.5, min(tvals) - 1.2), max(3.8, max(tvals) + 1.4))
-    ax1.set_xlabel("事前快照反应函数 HAC t 统计量", fontsize=7.1)
-    ax1.set_title(f"A. 政策内生性（事前月末快照, R²={stage1_r2:.3f}）", fontsize=8.0, fontweight="bold")
+    ax1.set_xlabel("事前快照反应函数 HAC t 统计量", fontsize=8.2)
+    ax1.set_title(f"A. 政策内生性（事前月末快照, R²={stage1_r2:.3f}）", fontsize=9.0, fontweight="bold")
     ax1.grid(axis="x", ls=":", alpha=0.3)
 
     hs = lp_ppi["C_main"]["h"].values
@@ -114,7 +135,7 @@ def make_all_figures(panel, stage1_tbl, stage1_r2, lp_sales, lp_ind, lp_ppi,
     ax2.set_title("B. 同一样本 PPI 四规格阶梯（A→B→C→D）", fontsize=8.0, fontweight="bold")
     ax2.legend(loc="lower left", ncol=1, frameon=False, fontsize=5.9)
     ax2.grid(axis="y", ls=":", alpha=0.3)
-    fig.savefig(outdir / "fig2_stage1_and_specs.png", dpi=220, bbox_inches="tight")
+    fig.savefig(outdir / "fig2_stage1_and_specs.png", dpi=240, bbox_inches="tight")
     plt.close(fig)
 
     # 图 3: 放大版三项核心目标变量 1-24 个月响应 + 非对称 Wald
