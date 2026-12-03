@@ -32,9 +32,10 @@
 ├── tests/                      # 4 套自动化测试（共 6 项：无前视泄露、事件 Schema、首付留一稳定性、金标准回归）
 ├── outputs/                    # 自动重算生成的全部 CSV 明细表（含 table_dosage_loo.csv）与 7 张高清图表
 ├── report/
-│   └── china_realestate_policy_shock_report.pdf   # 8 页完整实证研究报告
+│   └── china_realestate_policy_shock_report.pdf   # 8 页完整实证研究报告（纯简体中文，无版本号）
+├── LICENSE                     # 代码 MIT 许可 + 报告 CC-BY-4.0 与二手数据复现声明
 ├── pytest.ini
-└── requirements.txt
+└── requirements.txt            # 实测锁定 Python 3.11.2 运行环境依赖
 ```
 
 ## 4. 一键离线复现
@@ -45,7 +46,11 @@ pytest -q && python -m src.run_all --check-golden
 ```
 上述命令可离线通过全部 6 项单元测试、重算全部实证 CSV 表与 7 张简体中文高清图表，并在实际配置的 **0.02** 容差内完成 6 项金标准核验。
 
-## 5. 数据溯源
+## 5. 数据溯源与许可声明
+> **数据声明**：`data/` 目录下的宏观月度序列与政策事件表属于**二手整理数据**，原始来源为**国家统计局 / 东方财富 / FRED** 及中央政府公开发文，**本仓库仅作学术研究与结果复现用途**，不替代官方权威发布。
+> **开源许可**：本仓库全部源码（`src/`、`tests/`、`configs/`）采用 **MIT License** 开源，研究报告采用 **CC-BY-4.0** 协议（详见根目录 [`LICENSE`](LICENSE)）。
+
+### 原始公开来源
 - 国家统计局宏观月度数据（PPI、工业增加值、PMI）：https://data.stats.gov.cn/
 - 东方财富宏观与商品房销售额库（`EMI01523157`）：https://data.eastmoney.com/cjsj/hyzs_list_EMI01523157.html
 - FRED 国际大宗商品（布伦特原油 `MCOILBRENTEU`、IMF 初级商品 `PALLFNFINDEXM`）：https://fred.stlouisfed.org/series/MCOILBRENTEU

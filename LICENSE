@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 China Real Estate Policy Shock Event Study Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+Report & Data Attribution Notice
+--------------------------------------------------------------------------------
+1. Research Report (`report/`): Licensed under CC-BY-4.0 (Creative Commons
+   Attribution 4.0 International).
+2. Secondary-Compiled Data (`data/`): The macro monthly series and policy event
+   tables in `data/` are secondary compilations derived from public releases of
+   the National Bureau of Statistics of China (国家统计局), Eastmoney Macro
+   Database (东方财富), Federal Reserve Economic Data (FRED), and official
+   central government policy announcements. They are included in this repository
+   solely for academic research and exact result reproduction, and do not
+   replace official authoritative releases.
